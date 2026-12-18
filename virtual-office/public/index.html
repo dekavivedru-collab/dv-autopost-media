@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kantor Virtual Konten AV</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Kantor Virtual <span>tim konten audio-visual</span></h1>
+  </header>
+
+  <main>
+    <section>
+      <h2>Lantai kantor</h2>
+      <p class="hint">Klik meja buat ngobrol langsung sama karyawannya.</p>
+      <div id="floor" class="floor"></div>
+    </section>
+
+    <section>
+      <h2>Kasih tugas baru</h2>
+      <form id="new-task" class="new-task">
+        <input name="topik" placeholder="Topik, misal: kamera hybrid AI yang bakal naik di 2027" required>
+        <select name="platform">
+          <option>Instagram Reels</option>
+          <option>TikTok</option>
+          <option>YouTube Shorts</option>
+          <option>Instagram Carousel</option>
+          <option>Thread X</option>
+        </select>
+        <input name="catatan" placeholder="Catatan (opsional): angle, target audiens, dll">
+        <button type="submit">Kirim ke tim</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Papan tugas</h2>
+      <div id="board" class="board"></div>
+    </section>
+  </main>
+
+  <dialog id="task-dialog"><div id="task-detail"></div></dialog>
+
+  <dialog id="chat-dialog">
+    <div class="chat">
+      <div class="chat-head"><strong id="chat-title"></strong><button data-close>Tutup</button></div>
+      <div id="chat-log" class="chat-log"></div>
+      <form id="chat-form" class="chat-form">
+        <input name="msg" placeholder="Tulis pesan..." autocomplete="off" required>
+        <button type="submit">Kirim</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

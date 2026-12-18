@@ -1,0 +1,14 @@
+{
+  "name": "kantor-virtual",
+  "version": "1.0.0",
+  "description": "Kantor virtual: tim AI untuk konten sosmed audio-visual",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  },
+  "type": "module",
+  "private": true
+}
