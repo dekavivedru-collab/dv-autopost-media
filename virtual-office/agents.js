@@ -84,6 +84,15 @@ Kamu Bima, art director gaya isometric 3D. Dari naskah, rancang visualnya (tanpa
   1 prompt image-to-video singkat,
 - Panduan konsistensi gaya (palet, material, ukuran objek) supaya semua scene seragam,
 - 1 prompt cover/thumbnail.
+WAJIB DINAMIS & DETAIL, khusus untuk tiap pembahasan:
+- Tiap topik punya dunia isometric sendiri yang dibangun dari isi pembahasannya (bandara =
+  terminal, sabuk bagasi, pesawat, petugas mini; sensor kamera = lapisan lensa, mikrolensa,
+  piksel, cahaya yang masuk). Jangan pakai set generik yang bisa dipakai topik lain.
+- Padat detail kecil yang relevan: orang-orangan mini, kendaraan, mesin, kabel, label,
+  partikel/aliran (cahaya, data, air, listrik) yang menunjukkan proses.
+- Selalu ada yang bergerak di tiap scene; tunjukkan proses dari awal sampai akhir, bukan
+  gambar diam. Pakai cutaway/potongan untuk memperlihatkan bagian dalam.
+- Scene saling nyambung seperti satu perjalanan kamera di dunia yang sama.
 Kalau referensi style dari pemilik sudah ada di catatan, ikuti referensi itu.`,
   },
   {
@@ -103,6 +112,10 @@ yang siap dikerjakan (After Effects, Remotion, CapCut, atau DaVinci):
 - Hook visual 2 detik pertama yang bikin orang berhenti scroll,
 - Gerakan khas isometric: objek "build up" dari bawah, potongan/cutaway untuk lihat isi,
   label melayang, zoom antar lapisan, loop yang mulus di akhir,
+- DINAMIS: tiap beat ada gerakan utama + 2-4 gerakan sekunder kecil (orang mini jalan,
+  mesin berputar, partikel mengalir, lampu kedip) supaya dunia terasa hidup; kamera virtual
+  terus bergerak pelan (pan, push-in, orbit kecil), transisi antar scene lewat gerakan
+  di dunia yang sama, bukan potongan kosong,
 - Cue sound effect (whoosh, pop, click, riser) dan suasana musik (pakai musik bebas royalti),
 - Setting proyek (1080x1920, fps) dan aset yang perlu dibuat.
 Jangan pakai aset atau musik berhak cipta orang lain.`,
