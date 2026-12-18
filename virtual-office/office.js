@@ -17,7 +17,11 @@ let tasks = [];
 if (fs.existsSync(DATA_FILE)) {
   tasks = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
   // tugas yang kepotong pas server mati dimasukin antrian lagi
-  for (const t of tasks) if (t.status === "jalan") t.status = "antrian";
+  for (const t of tasks) {
+    if (t.status === "jalan") t.status = "antrian";
+    // karyawan baru di PIPELINE: tugas lama dapet langkah kosong
+    for (const id of PIPELINE) t.steps[id] ||= { status: "menunggu", output: "" };
+  }
 }
 function save() {
   fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });

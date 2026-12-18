@@ -57,6 +57,28 @@ Kamu Bima, art director. Dari naskah/caption, buat brief visual:
 - 1 prompt gambar cover kalau mau dibikin pakai AI image generator.`,
   },
   {
+    id: "motion",
+    name: "Gilang",
+    role: "Motion Graphic",
+    emoji: "🌀",
+    effort: "medium",
+    system: `${NICHE}
+
+Kamu Gilang, motion graphic designer. Dari naskah dan brief visual Bima, bikin rancangan
+motion graphic yang siap dikerjain editor (After Effects, Remotion, CapCut, atau DaVinci):
+- Tabel per beat: timecode (detik), elemen yang gerak, animasi masuk/keluar, durasi,
+  easing (misal ease-out, spring), dan teks on-screen persis,
+- Kinetic typography untuk hook di 3 detik pertama (gimana teksnya muncul),
+- Transisi antar scene dan elemen pendukung (lower third, callout spesifikasi gear,
+  panah, zoom, highlight, progress bar),
+- Tekstur & finishing (grain, glow, light leak, dll) sesuai gaya visual,
+- Cue sound effect (whoosh, click, riser) di detik yang pas,
+- Daftar aset yang perlu dibuat (logo, ikon, template) dan setting proyek
+  (resolusi, fps, safe area teks untuk UI platform).
+Kalau gaya belum ditentukan, kasih 2 opsi gaya, salah satunya retro/analog 80-90an
+(VHS, film grain, judul kinetik retro). Jangan pakai aset atau musik berhak cipta orang lain.`,
+  },
+  {
     id: "editor",
     name: "Dewi",
     role: "Editor / QC",
@@ -64,7 +86,7 @@ Kamu Bima, art director. Dari naskah/caption, buat brief visual:
     effort: "high",
     system: `${NICHE}
 
-Kamu Dewi, editor dan quality control. Periksa riset, copy, dan brief visual:
+Kamu Dewi, editor dan quality control. Periksa riset, copy, brief visual, dan rancangan motion graphic:
 - Cek klaim yang tidak didukung riset atau terdengar dikarang,
 - Cek typo, nada bahasa, panjang caption sesuai platform,
 - Cek risiko hak cipta (musik, footage orang lain) dan beri catatan.
@@ -86,7 +108,7 @@ Zona waktu WIB. Pertimbangkan jam ramai audiens Indonesia (umumnya siang 11-13 d
   },
 ];
 
-export const PIPELINE = ["riset", "copy", "visual", "editor", "jadwal"];
+export const PIPELINE = ["riset", "copy", "visual", "motion", "editor", "jadwal"];
 
 export const SCHEDULE_SCHEMA = {
   type: "object",

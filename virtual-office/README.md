@@ -1,6 +1,6 @@
 # Kantor Virtual: tim AI konten audio-visual
 
-Kantor virtual berisi 5 "karyawan" AI (pakai Claude) yang ngerjain konten sosmed
+Kantor virtual berisi 6 "karyawan" AI (pakai Claude) yang ngerjain konten sosmed
 kamera / film / teknologi AV secara berurutan, plus papan tugas dan chat per karyawan.
 
 | Meja | Nama | Kerjaan |
@@ -8,6 +8,7 @@ kamera / film / teknologi AV secara berurutan, plus papan tugas dan chat per kar
 | 🔎 | Raka, Riset Tren | Cari kabar terbaru pakai web search, rangkum fakta + angle |
 | ✍️ | Sinta, Copywriter | Hook, caption, hashtag, naskah VO buat video |
 | 🎬 | Bima, Art Director | Shot list / susunan slide, gaya visual, prompt cover |
+| 🌀 | Gilang, Motion Graphic | Rancangan animasi per beat, kinetic type, transisi, cue SFX |
 | ✅ | Dewi, Editor / QC | Cek klaim, typo, risiko hak cipta, caption final |
 | 📅 | Joni, Scheduler | Usul tanggal & jam posting (WIB) |
 
@@ -43,6 +44,6 @@ di `system`. Urutan kerja diatur di `PIPELINE`.
 
 ## Biaya
 
-Satu tugas = 5 panggilan Claude (riset bisa sampai 5 web search). Perkiraan kasar
-sekitar US$0,2–0,6 per tugas dengan model default, tergantung panjang hasil. Angka
+Satu tugas = 6 panggilan Claude (riset bisa sampai 5 web search). Perkiraan kasar
+sekitar US$0,25–0,7 per tugas dengan model default, tergantung panjang hasil. Angka
 pastinya cek di Claude Console. Mau lebih hemat: `OFFICE_MODEL=claude-sonnet-5-5`.
