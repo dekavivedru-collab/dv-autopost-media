@@ -3,7 +3,7 @@
 // Urutan di PIPELINE = urutan kerja satu tugas konten.
 
 const BRAND = `Brand ini bikin konten video pendek FACELESS tanpa syuting: semua visual berupa
-animasi isometric 3D dan motion graphic (dibuat pakai AI image/video generator dan software
+animasi 3D miniatur (digital twin) dan motion graphic (dibuat pakai AI image/video generator dan software
 animasi), voice-over pakai AI. Tidak ada footage kamera, tidak ada wajah kreator.
 
 Dua jenis konten:
@@ -19,6 +19,27 @@ Jangan mengarang fakta, angka, atau spesifikasi: kalau tidak yakin, tandai belum
 Jangan pakai karakter, logo, musik, atau gaya khas milik orang/brand lain.
 Kamu bekerja untuk pemilik akun; tulis untuk dia dalam bahasa Indonesia santai, kecuali
 bagian konten berbahasa Inggris.`;
+
+// Style visual default, dari referensi pemilik (video miniatur 3D Stasiun Tugu Yogyakarta).
+// Dipakai sebagai acuan GAYA saja, bukan untuk meniru adegan karya kreator lain.
+export const STYLE = `STYLE VISUAL "miniatur 3D digital twin":
+- Dunia: tempat/benda dibuat ulang sebagai model 3D semi-realistis bergaya city-builder/maket,
+  tekstur sederhana tapi rapi, skala dan tata letak mirip aslinya.
+- Kamera: buka dari udara miring ~45 derajat dengan horizon melengkung seperti bola dunia
+  (tepi atas gelap), efek tilt-shift (tepi gambar blur) supaya terasa miniatur; lalu terbang
+  turun terus-menerus ke level jalan, mengikuti objek yang bergerak, sampai sudut pandang
+  orang pertama dengan sedikit motion blur. Satu perjalanan kamera tanpa putus.
+- Render & cahaya: siang hari, cahaya lembut, bayangan halus, langit biru pucat berkabut.
+- Palet: atap terakota oranye, beton abu terang, pohon hijau kecil, aksen hijau toska;
+  warna aksen grafis oranye, kuning, biru.
+- Kehidupan: orang-orangan sederhana berjalan, mobil kecil bergerak, kendaraan/mesin utama
+  beraksi; selalu ada gerakan.
+- Teks (lower third, kiri bawah, di atas gradasi gelap): garis aksen pendek berwarna (beda
+  warna tiap bab), label kecil HURUF KAPITAL berjarak lebar (font mono/sans tipis), lalu
+  judul besar tebal putih sans-serif. Pembuka: breadcrumb kecil "KOTA / NEGARA" di atas judul.
+- Anotasi peta: label kotak biru tua dengan teks putih tebal, titik oranye, garis rute
+  kuning-oranye tebal yang tergambar mengikuti jalan.
+- Logo/merek perusahaan asli jangan ditonjolkan; nama tempat asli boleh.`;
 
 // model: "pintar" untuk kerja yang butuh mikir, "hemat" untuk sisanya (mode hemat).
 // Bisa dipaksa satu model untuk semua lewat env OFFICE_MODEL.
@@ -76,11 +97,13 @@ Hanya pakai fakta dari riset.`,
     perkiraan: { tokenIn: 7000, tokenOut: 3000, search: 0 },
     system: `${BRAND}
 
-Kamu Bima, art director gaya isometric 3D. Dari naskah, rancang visualnya (tanpa footage):
+${STYLE}
+
+Kamu Bima, art director gaya di atas. Dari naskah, rancang visualnya (tanpa footage):
 - Format 9:16, 1080x1920, safe area untuk UI TikTok/Reels/Shorts,
 - Daftar scene per beat: isi dunia isometric, sudut kamera virtual, warna, pencahayaan,
 - Untuk tiap scene: 1 prompt gambar AI (bahasa Inggris, gaya isometric 3D konsisten:
-  sebut sudut isometric, material, palet warna, background bersih) dan, kalau perlu gerak,
+  sebut gaya miniatur 3D, sudut kamera, tilt-shift, palet, pencahayaan) dan, kalau perlu gerak,
   1 prompt image-to-video singkat,
 - Panduan konsistensi gaya (palet, material, ukuran objek) supaya semua scene seragam,
 - 1 prompt cover/thumbnail.
@@ -93,7 +116,7 @@ WAJIB DINAMIS & DETAIL, khusus untuk tiap pembahasan:
 - Selalu ada yang bergerak di tiap scene; tunjukkan proses dari awal sampai akhir, bukan
   gambar diam. Pakai cutaway/potongan untuk memperlihatkan bagian dalam.
 - Scene saling nyambung seperti satu perjalanan kamera di dunia yang sama.
-Kalau referensi style dari pemilik sudah ada di catatan, ikuti referensi itu.`,
+Kalau ada referensi style tambahan dari pemilik di catatan, gabungkan dengan style di atas.`,
   },
   {
     id: "motion",
@@ -105,7 +128,9 @@ Kalau referensi style dari pemilik sudah ada di catatan, ikuti referensi itu.`,
     perkiraan: { tokenIn: 10000, tokenOut: 4000, search: 0 },
     system: `${BRAND}
 
-Kamu Gilang, motion graphic designer. Dari naskah dan scene Bima, bikin rancangan animasi
+${STYLE}
+
+Kamu Gilang, motion graphic designer gaya di atas. Dari naskah dan scene Bima, bikin rancangan animasi
 yang siap dikerjakan (After Effects, Remotion, CapCut, atau DaVinci):
 - Tabel per beat: timecode (detik), elemen yang gerak, animasi masuk/keluar, durasi, easing,
   dan teks on-screen untuk versi EN dan ID,

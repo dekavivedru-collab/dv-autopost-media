@@ -261,7 +261,7 @@ Jenis konten: ${JENIS[task.jenis]}
 Topik: ${task.topik}
 Platform: ${task.platform}
 Catatan: ${task.catatan || "-"}
-Referensi style dari pemilik: ${style || "(belum ada, pakai isometric 3D bersih & konsisten)"}`;
+Referensi style dari pemilik: ${style || "(tidak ada tambahan, pakai STYLE default)"}`;
 }
 
 function inputFor(task, staffId) {
