@@ -3,12 +3,13 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { STAFF, PIPELINE, getStaff } from "./agents.js";
+import { STAFF, PIPELINE, JENIS, getStaff, modelOf } from "./agents.js";
 import {
   listTasks, getTask, createTask, setStatus, retryTask, deleteTask,
   busyStaff, askStaff, describeError,
+  getStrategi, setPengaturan, tambahAngka, runStrategi, antrikanRencana, statusBudget, taksiranBulanan,
 } from "./office.js";
-import { KURS, catat, ringkasanBulanIni } from "./biaya.js";
+import { KURS, catat } from "./biaya.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(here, "public");
@@ -38,17 +39,40 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/office" && req.method === "GET") {
       const busy = busyStaff();
       return send(res, 200, {
-        staff: STAFF.map(({ id, name, role, emoji }) => ({ id, name, role, emoji, busy: busy[id] || null })),
+        staff: STAFF.map((s) => ({
+          id: s.id, name: s.name, role: s.role, emoji: s.emoji, model: modelOf(s), busy: busy[s.id] || null,
+        })),
         pipeline: PIPELINE,
+        jenis: JENIS,
         kurs: KURS,
-        bulanIni: ringkasanBulanIni(),
+        budget: statusBudget(),
+        taksiran: taksiranBulanan(),
+        strategi: (({ pengaturan, angka, laporan, errorTerakhir }) => ({
+          pengaturan, angka, laporan: laporan.slice(-6), errorTerakhir, jalan: Boolean(busy.strategi),
+        }))(getStrategi()),
         tasks: listTasks(),
       });
     }
+    if (p === "/api/strategi/pengaturan" && req.method === "POST") {
+      return send(res, 200, setPengaturan(await readJson(req)));
+    }
+    if (p === "/api/strategi/angka" && req.method === "POST") {
+      return send(res, 201, tambahAngka(await readJson(req)));
+    }
+    if (p === "/api/strategi/jalan" && req.method === "POST") {
+      // Maya bisa makan 1-3 menit; dijalankan di belakang, hasil muncul di dashboard
+      runStrategi().catch((err) => console.error("Maya gagal:", describeError(err)));
+      return send(res, 202, { ok: true });
+    }
+    const ma = p.match(/^\/api\/strategi\/antrikan\/([\w-]+)$/);
+    if (ma && req.method === "POST") {
+      const lap = antrikanRencana(ma[1]);
+      return lap ? send(res, 200, lap) : send(res, 409, { error: "Rencana nggak ada atau udah masuk antrian" });
+    }
     if (p === "/api/tasks" && req.method === "POST") {
-      const { topik, platform, catatan } = await readJson(req);
+      const { topik, jenis, catatan } = await readJson(req);
       if (!topik?.trim()) return send(res, 400, { error: "Topik wajib diisi" });
-      return send(res, 201, createTask({ topik: topik.trim(), platform, catatan }));
+      return send(res, 201, createTask({ topik: topik.trim(), jenis, catatan }));
     }
     const m = p.match(/^\/api\/tasks\/([\w-]+)(?:\/(approve|reject|retry))?$/);
     if (m) {
@@ -69,7 +93,7 @@ const server = http.createServer(async (req, res) => {
         .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
         .slice(-20);
       try {
-        const { text: reply, biaya } = await askStaff({ ...staff, jsonOutput: false }, clean);
+        const { text: reply, biaya } = await askStaff(staff, clean, { json: false });
         catat({ jenis: "chat", staffId, biaya });
         return send(res, 200, { reply, biayaUsd: biaya.usd });
       } catch (err) {

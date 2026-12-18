@@ -49,6 +49,12 @@ export function biayaRespons(res) {
   };
 }
 
+// Perkiraan biaya dari jumlah token yang diasumsikan (buat taksiran sebelum ada data asli)
+export function perkiraanUsd(model, { tokenIn, tokenOut, search }) {
+  const { harga: [hIn, hOut] } = hargaModel(model);
+  return (tokenIn * hIn + tokenOut * hOut) / 1e6 + search * HARGA_WEB_SEARCH;
+}
+
 export function gabung(a, b) {
   if (!a) return b;
   return {
@@ -82,4 +88,15 @@ export function ringkasanBulanIni() {
     tugasUsd: sum(ini.filter((k) => k.jenis === "tugas")),
     chatUsd: sum(ini.filter((k) => k.jenis === "chat")),
   };
+}
+
+// Rata-rata biaya nyata per kali kerja tiap karyawan (dari buku kas, di luar chat)
+export function rataRataPerStaff() {
+  const out = {};
+  for (const k of kas) {
+    if (k.jenis === "chat") continue;
+    (out[k.staffId] ||= { n: 0, usd: 0 }).n++;
+    out[k.staffId].usd += k.usd;
+  }
+  return Object.fromEntries(Object.entries(out).map(([id, v]) => [id, { n: v.n, usd: v.usd / v.n }]));
 }

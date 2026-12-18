@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kantor Virtual Konten AV</title>
+  <title>Kantor Virtual: Isometric How It Works</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header>
-    <h1>Kantor Virtual <span>tim konten audio-visual</span></h1>
+    <h1>Kantor Virtual <span>konten isometric faceless · EN + ID</span></h1>
     <div id="kas" class="kas"></div>
   </header>
 
@@ -21,16 +21,11 @@
 
     <section>
       <h2>Kasih tugas baru</h2>
+      <p class="hint">Satu tugas = satu video, jadi 2 versi bahasa (EN & ID) untuk TikTok, Reels, dan Shorts.</p>
       <form id="new-task" class="new-task">
-        <input name="topik" placeholder="Topik, misal: kamera hybrid AI yang bakal naik di 2027" required>
-        <select name="platform">
-          <option>Instagram Reels</option>
-          <option>TikTok</option>
-          <option>YouTube Shorts</option>
-          <option>Instagram Carousel</option>
-          <option>Thread X</option>
-        </select>
-        <input name="catatan" placeholder="Catatan (opsional): angle, target audiens, dll">
+        <input name="topik" placeholder="Topik, misal: how a camera sensor turns light into a photo" required>
+        <select name="jenis" id="jenis-select"></select>
+        <input name="catatan" placeholder="Catatan (opsional)">
         <button type="submit">Kirim ke tim</button>
       </form>
     </section>
@@ -38,6 +33,55 @@
     <section>
       <h2>Papan tugas</h2>
       <div id="board" class="board"></div>
+    </section>
+
+    <section>
+      <h2>Strategi &amp; target <span class="hint">bareng Maya, Growth Strategist</span></h2>
+      <div class="grid3">
+        <form id="pengaturan" class="panel">
+          <h3>Target &amp; budget</h3>
+          <label>Konten per hari <input name="kontenPerHari" type="number" min="0" step="1"></label>
+          <label>Budget AI per bulan (Rp) <input name="budgetBulananRp" type="number" min="0" step="10000"></label>
+          <label>Target follower <input name="targetFollower" type="number" min="0" step="100"></label>
+          <label>Target pemasukan per hari (Rp) <input name="targetPemasukanHarianRp" type="number" min="0" step="10000"></label>
+          <label>Tangga target <textarea name="tangga" rows="5"></textarea></label>
+          <label>Referensi style isometric (deskripsi / link) <textarea name="styleRef" rows="2" placeholder="Nyusul"></textarea></label>
+          <label class="check"><input name="otomatisAntri" type="checkbox"> Rencana Maya langsung masuk antrian</label>
+          <button type="submit">Simpan</button>
+        </form>
+
+        <form id="angka" class="panel">
+          <h3>Input angka mingguan</h3>
+          <label>Tanggal <input name="tanggal" type="date"></label>
+          <label>Total follower akun EN <input name="followerEN" type="number" min="0"></label>
+          <label>Total follower akun ID <input name="followerID" type="number" min="0"></label>
+          <label>Views minggu ini (semua platform) <input name="viewsMingguIni" type="number" min="0"></label>
+          <label>Pemasukan minggu ini (Rp) <input name="pemasukanMingguIniRp" type="number" min="0"></label>
+          <label>Sumber pemasukan <input name="sumberPemasukan" placeholder="misal: affiliate Rp50rb, aset digital Rp20rb"></label>
+          <label>Konten terbaik minggu ini <input name="kontenTerbaik" placeholder="judul + views"></label>
+          <button type="submit">Simpan angka</button>
+        </form>
+
+        <div class="panel">
+          <h3>Perkembangan</h3>
+          <div id="riwayat"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+        <div class="row-between">
+          <h3>Laporan Maya</h3>
+          <button id="jalan-maya">Jalankan Maya sekarang</button>
+        </div>
+        <p class="hint">Laporan pertama dijalankan manual. Setelah itu Maya jalan otomatis tiap 7 hari (selama server nyala).</p>
+        <div id="laporan"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Taksiran biaya per bulan per karyawan</h2>
+      <p class="hint">Dihitung dari jumlah konten per hari di panel Target. Pakai perkiraan dulu, lalu otomatis ganti ke rata-rata asli setelah tiap karyawan kerja 3 kali.</p>
+      <div id="taksiran" class="panel"></div>
     </section>
   </main>
 
