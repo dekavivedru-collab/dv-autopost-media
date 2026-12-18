@@ -5,6 +5,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { PIPELINE, SCHEDULE_SCHEMA, getStaff } from "./agents.js";
+import { biayaRespons, gabung, catat } from "./biaya.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = path.join(here, "data", "tasks.json");
@@ -40,6 +41,7 @@ export function createTask({ topik, platform, catatan }) {
     status: "antrian", // antrian | jalan | review | disetujui | gagal
     steps: Object.fromEntries(PIPELINE.map((id) => [id, { status: "menunggu", output: "" }])),
     jadwal: null,
+    biayaUsd: 0,
     error: null,
     createdAt: new Date().toISOString(),
   };
@@ -112,19 +114,23 @@ export async function askStaff(staff, messages) {
     params.tools = [{ type: "web_search_20260318", name: "web_search", max_uses: 5 }];
   }
 
-  // pause_turn = server tool (web search) belum selesai, lanjutkan dengan kirim ulang
+  // pause_turn = server tool (web search) belum selesai, lanjutkan dengan kirim ulang.
+  // Tiap respons ditagih, jadi biayanya dijumlahin semua.
+  let biaya = null;
+  const gagal = (msg) => Object.assign(new Error(msg), { biaya });
   for (let i = 0; i < 5; i++) {
     const res = await client.beta.messages.create(params);
+    biaya = gabung(biaya, biayaRespons(res));
     if (res.stop_reason === "refusal") {
-      throw new Error(`${staff.name} menolak tugas ini (${res.stop_details?.category ?? "tanpa kategori"}).`);
+      throw gagal(`${staff.name} menolak tugas ini (${res.stop_details?.category ?? "tanpa kategori"}).`);
     }
     if (res.stop_reason === "pause_turn") {
       params.messages = [...params.messages, { role: "assistant", content: res.content }];
       continue;
     }
-    return textOf(res.content);
+    return { text: textOf(res.content), biaya };
   }
-  throw new Error(`${staff.name} kelamaan nyari, coba lagi.`);
+  throw gagal(`${staff.name} kelamaan nyari, coba lagi.`);
 }
 
 // ---------- pipeline ----------
@@ -143,6 +149,13 @@ function inputFor(task, staffId) {
   return `${briefFor(task)}\n\n${done || "(kamu yang pertama ngerjain tugas ini)"}\n\nSekarang giliranmu.`;
 }
 
+// Biaya per langkah & per tugas dijumlah (coba ulang ikut kehitung), plus dicatat di buku kas
+function catatBiaya(task, step, staffId, biaya) {
+  step.biaya = gabung(step.biaya, biaya);
+  task.biayaUsd = (task.biayaUsd || 0) + biaya.usd;
+  catat({ jenis: "tugas", staffId, taskId: task.id, biaya });
+}
+
 async function runTask(task) {
   task.status = "jalan";
   save();
@@ -153,7 +166,8 @@ async function runTask(task) {
     save();
     const staff = getStaff(staffId);
     try {
-      const out = await askStaff(staff, [{ role: "user", content: inputFor(task, staffId) }]);
+      const { text: out, biaya } = await askStaff(staff, [{ role: "user", content: inputFor(task, staffId) }]);
+      catatBiaya(task, step, staffId, biaya);
       step.output = out;
       step.status = "selesai";
       if (staff.jsonOutput) {
@@ -165,6 +179,7 @@ async function runTask(task) {
       }
       save();
     } catch (err) {
+      if (err.biaya) catatBiaya(task, step, staffId, err.biaya);
       step.status = "gagal";
       task.status = "gagal";
       task.error = describeError(err);

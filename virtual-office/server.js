@@ -8,6 +8,7 @@ import {
   listTasks, getTask, createTask, setStatus, retryTask, deleteTask,
   busyStaff, askStaff, describeError,
 } from "./office.js";
+import { KURS, catat, ringkasanBulanIni } from "./biaya.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(here, "public");
@@ -39,6 +40,8 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, {
         staff: STAFF.map(({ id, name, role, emoji }) => ({ id, name, role, emoji, busy: busy[id] || null })),
         pipeline: PIPELINE,
+        kurs: KURS,
+        bulanIni: ringkasanBulanIni(),
         tasks: listTasks(),
       });
     }
@@ -66,9 +69,11 @@ const server = http.createServer(async (req, res) => {
         .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
         .slice(-20);
       try {
-        const reply = await askStaff({ ...staff, jsonOutput: false }, clean);
-        return send(res, 200, { reply });
+        const { text: reply, biaya } = await askStaff({ ...staff, jsonOutput: false }, clean);
+        catat({ jenis: "chat", staffId, biaya });
+        return send(res, 200, { reply, biayaUsd: biaya.usd });
       } catch (err) {
+        if (err.biaya) catat({ jenis: "chat", staffId, biaya: err.biaya });
         return send(res, 502, { error: describeError(err) });
       }
     }

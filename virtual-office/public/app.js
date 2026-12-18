@@ -10,7 +10,15 @@ const COLUMNS = [
 ];
 const STEP_LABEL = { menunggu: "menunggu", kerja: "lagi kerja...", selesai: "selesai", gagal: "gagal" };
 
-let state = { staff: [], pipeline: [], tasks: [] };
+let state = { staff: [], pipeline: [], tasks: [], kurs: 16500, bulanIni: null };
+
+const fmtRp = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
+function rupiah(usd) {
+  const idr = (usd || 0) * state.kurs;
+  if (idr > 0 && idr < 1) return "< Rp1";
+  return fmtRp.format(idr);
+}
+const fmtNum = new Intl.NumberFormat("id-ID");
 let openTaskId = null;
 
 async function api(path, opts = {}) {
@@ -38,6 +46,12 @@ function staffById(id) {
 }
 
 function render() {
+  const b = state.bulanIni;
+  if (b) {
+    $("#kas").innerHTML = `Biaya bulan ini (perkiraan)
+      <strong>${rupiah(b.totalUsd)}</strong>
+      tugas ${rupiah(b.tugasUsd)} · chat ${rupiah(b.chatUsd)} · kurs Rp${fmtNum.format(state.kurs)}/USD`;
+  }
   $("#floor").innerHTML = state.staff
     .map(
       (s) => `<button class="desk ${s.busy ? "busy" : ""}" data-staff="${s.id}">
@@ -55,7 +69,7 @@ function render() {
       .map(
         (t) => `<div class="card" data-task="${t.id}">
           ${esc(t.topik)}
-          <small>${esc(t.platform)}${t.jadwal ? " · " + esc(t.jadwal.tanggal) + " " + esc(t.jadwal.jam) : ""}</small>
+          <small>${esc(t.platform)}${t.jadwal ? " · " + esc(t.jadwal.tanggal) + " " + esc(t.jadwal.jam) : ""}${t.biayaUsd ? ` · <span class="rp">${rupiah(t.biayaUsd)}</span>` : ""}</small>
           <div class="progress">${state.pipeline.map((id) => `<i class="${t.steps[id].status}"></i>`).join("")}</div>
         </div>`,
       )
@@ -79,20 +93,20 @@ function renderTask(id) {
 
   $("#task-detail").innerHTML = `
     <div class="detail-head">
-      <div><h2>${esc(t.topik)}</h2><div class="hint">${esc(t.platform)} · status: ${esc(t.status)}${t.catatan ? " · catatan: " + esc(t.catatan) : ""}</div></div>
+      <div><h2>${esc(t.topik)}</h2><div class="hint">${esc(t.platform)} · status: ${esc(t.status)}${t.catatan ? " · catatan: " + esc(t.catatan) : ""}</div>
+        <div class="biaya-total">Biaya tugas ini: <strong class="rp">${rupiah(t.biayaUsd)}</strong> <span class="hint">(perkiraan)</span></div></div>
     </div>
     ${t.error ? `<p class="err">${esc(t.error)}</p>` : ""}
     ${t.jadwal ? `<div class="jadwal">📅 <strong>${esc(t.jadwal.tanggal)} ${esc(t.jadwal.jam)}</strong> di ${esc(t.jadwal.platform)}<br>${esc(t.jadwal.alasan)}${t.jadwal.catatan ? "<br><small>" + esc(t.jadwal.catatan) + "</small>" : ""}</div>` : ""}
     <div class="actions">${actions.join("")}</div>
     ${state.pipeline
-      .filter((sid) => sid !== "jadwal")
       .map((sid) => {
         const s = staffById(sid);
         const step = t.steps[sid];
         const open = openSteps.has(sid) || (openSteps.size === 0 && sid === "editor" && step.output);
         return `<details class="step" data-step="${sid}" ${open ? "open" : ""}>
-          <summary>${s.emoji} ${esc(s.name)} (${esc(s.role)}): ${STEP_LABEL[step.status]}</summary>
-          ${step.output ? `<pre>${esc(step.output)}</pre>` : ""}
+          <summary>${s.emoji} ${esc(s.name)} (${esc(s.role)}): ${STEP_LABEL[step.status]}${step.biaya ? ` · <span class="rp">${rupiah(step.biaya.usd)}</span> <span class="hint">${fmtNum.format(step.biaya.tokenIn)} token baca, ${fmtNum.format(step.biaya.tokenOut)} token tulis${step.biaya.search ? `, ${step.biaya.search} web search` : ""}${step.biaya.hargaDikenal ? "" : ", harga model tidak dikenal"}</span>` : ""}</summary>
+          ${step.output && sid !== "jadwal" ? `<pre>${esc(step.output)}</pre>` : ""}
         </details>`;
       })
       .join("")}`;
@@ -145,7 +159,7 @@ const histories = {};
 
 function renderChat() {
   $("#chat-log").innerHTML = chat.messages
-    .map((m) => `<div class="bubble ${m.role}"><pre>${esc(m.content)}</pre></div>`)
+    .map((m) => `<div class="bubble ${m.role}"><pre>${esc(m.content)}</pre>${m.biayaUsd ? `<small class="hint" style="padding:0 12px 8px;display:block">${rupiah(m.biayaUsd)}</small>` : ""}</div>`)
     .join("");
   $("#chat-log").scrollTop = $("#chat-log").scrollHeight;
 }
@@ -173,11 +187,15 @@ $("#chat-form").addEventListener("submit", async (e) => {
   const button = e.target.querySelector("button");
   button.disabled = true;
   try {
-    const { reply } = await api("/api/chat", {
+    const { reply, biayaUsd } = await api("/api/chat", {
       method: "POST",
-      body: { staffId: chat.staffId, messages: chat.messages.slice(0, -1) },
+      body: {
+        staffId: chat.staffId,
+        messages: chat.messages.slice(0, -1).map(({ role, content }) => ({ role, content })),
+      },
     });
-    chat.messages[chat.messages.length - 1].content = reply;
+    Object.assign(chat.messages[chat.messages.length - 1], { content: reply, biayaUsd });
+    refresh();
   } catch (err) {
     chat.messages.pop();
     chat.messages.pop();

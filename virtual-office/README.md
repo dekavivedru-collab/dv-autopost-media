@@ -44,6 +44,26 @@ di `system`. Urutan kerja diatur di `PIPELINE`.
 
 ## Biaya
 
-Satu tugas = 6 panggilan Claude (riset bisa sampai 5 web search). Perkiraan kasar
-sekitar US$0,25–0,7 per tugas dengan model default, tergantung panjang hasil. Angka
-pastinya cek di Claude Console. Mau lebih hemat: `OFFICE_MODEL=claude-sonnet-5-5`.
+Kantor ini pakai **Claude API**, ditagih dari saldo (prepaid credits) akun Claude Console,
+bukan dari langganan claude.ai. Buka halaman, lihat papan, approve: gratis. Yang bayar
+cuma tiap karyawan kerja (tugas) dan tiap pesan chat.
+
+Biaya dihitung otomatis dari jumlah token yang dikirim balik API, lalu ditampilkan
+dalam rupiah:
+
+- pojok kanan atas: total bulan ini (tugas + chat),
+- tiap kartu tugas dan tiap langkah karyawan (plus jumlah token & web search),
+- tiap balasan chat.
+
+Kurs default Rp16.500/USD. Ganti sesuai kurs hari itu:
+
+```bash
+KURS_USD_IDR=16300 npm start
+```
+
+Angkanya **perkiraan** dari harga publik per token (`biaya.js`). Tagihan resmi tetap
+yang di menu Usage Claude Console. Pasang batas pengeluaran bulanan di Console biar
+aman. Catatan pengeluaran disimpan di `data/buku-kas.json`.
+
+Gambaran kasar per tugas: Opus (default) sekitar Rp5.000–10.000, Sonnet sekitar
+setengahnya (`OFFICE_MODEL=claude-sonnet-5-5`), Haiku cuma ratusan rupiah.
